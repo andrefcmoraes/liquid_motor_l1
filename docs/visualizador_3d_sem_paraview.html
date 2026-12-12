@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inspetor 3D CFD (Sem ParaView) — liquid_motor_l1</title>
+  
+  <style>
+    /* Fallback styles so double-clicking offline without internet still looks sleek */
+    
+    :root { --background:#0b1120; --foreground:#f1f5f9; --card:#111827; --border:#334155; --primary:#38bdf8; --primary-foreground:#082f49; --secondary:#1e293b; --secondary-foreground:#e2e8f0; --muted-foreground:#94a3b8; }
+    * { box-sizing: border-box; }
+    body { background: var(--background); color: var(--foreground); margin:0; padding:16px; }
+    .max-w-6xl { max-width: 1180px; margin: 0 auto; }
+    .grid { display: grid; gap: 12px; }
+    @media (min-width: 960px) { .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); } .lg\:col-span-8 { grid-column: span 8 / span 8; } .lg\:col-span-4 { grid-column: span 4 / span 4; } }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .flex-col { flex-direction: column; }
+    .items-center { align-items: center; } .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; }
+    .space-y-3 > * + * { margin-top: 12px; } .space-y-2\.5 > * + * { margin-top: 10px; } .space-y-2 > * + * { margin-top: 8px; } .space-y-1\.5 > * + * { margin-top: 6px; }
+    .rounded-xl { border-radius: 12px; } .rounded-lg { border-radius: 8px; } .rounded-md { border-radius: 6px; } .rounded { border-radius: 6px; }
+    .p-3 { padding: 12px; } .p-2\.5 { padding: 10px; } .p-2 { padding: 8px; } .pb-2 { padding-bottom: 8px; }
+    .border { border: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--border); } .border-t { border-top: 1px solid var(--border); }
+    .relative { position: relative; } .absolute { position: absolute; } .overflow-hidden { overflow: hidden; }
+    .w-full { width: 100%; } .h-full { height: 100%; } .block { display: block; }
+    .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .font-bold { font-weight: 700; } .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    button, select { background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--border); }
+    .bg-\[var\(--card\)\] { background: var(--card); } .bg-\[var\(--background\)\] { background: var(--background); }
+    .bg-\[var\(--primary\)\] { background: var(--primary); color: var(--primary-foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .btn-pill { cursor: pointer; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; transition: all 0.15s; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 md:p-4 select-none">
+  <div class="max-w-6xl mx-auto space-y-3">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base md:text-lg font-bold text-[var(--foreground)]">Inspetor 3D CFD Completo — <span class="font-mono text-[var(--primary)]">liquid_motor_l1</span> (Sem ParaView)</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">Câmara (16 jatos + Filme 13,7%) → Garganta Ø5,26 mm → Bocal Rao (ε = 5,13) → Pluma Supersônica em 1 atm (4 Diamantes de Mach)</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button data-cam="iso" class="btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Isométrica</button>
+        <button data-cam="side" class="btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Lateral</button>
+        <button data-cam="inj" class="btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Frente Injetor</button>
+        <button data-cam="exit" class="btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Saída Bocal</button>
+        <button id="btnSpin" class="btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">↻ Auto-Girar</button>
+      </div>
+    </div>
+
+    <!-- Main Grid: 3D Viewport + ParaView-style Slice & Probe Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- 3D Viewport Card -->
+      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2.5">
+        <!-- Field Selector & View Toggles -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1">
+            <button data-field="T" class="fld-btn btn-pill bg-[var(--primary)] text-[var(--primary-foreground)]">Temperatura [K]</button>
+            <button data-field="M" class="fld-btn btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)]">Mach [-]</button>
+            <button data-field="P" class="fld-btn btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)]">Pressão [bar]</button>
+            <button data-field="Y" class="fld-btn btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)]">Filme Y [%]</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+            <select id="selCad" class="text-xs px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="cut270" selected>CAD: Corte 270°</option>
+              <option value="none">Só Fluido (sem CAD)</option>
+              <option value="full">CAD Fechado Translúcido</option>
+            </select>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="chkStreams" type="checkbox" checked class="accent-[var(--primary)]" /> 16 Jatos 3D
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="chkSlice" type="checkbox" checked class="accent-[var(--primary)]" /> Plano X
+            </label>
+          </div>
+        </div>
+
+        <!-- 3D Canvas -->
+        <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)]" style="height: 440px;">
+          <canvas id="cv3d" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <!-- Colorbar Legend -->
+          <div class="pointer-events-none absolute right-2.5 top-2.5 bottom-2.5 w-14 rounded-md px-1.5 py-2 flex flex-col items-center justify-between text-xs font-mono bg-black/55 text-slate-100 border border-slate-700/80">
+            <span id="cbMax">2450</span>
+            <canvas id="cbBar" width="14" height="220" class="rounded-sm"></canvas>
+            <span id="cbMin">300</span>
+            <span id="cbUnit" class="text-[11px] text-slate-300 mt-0.5">T [K]</span>
+          </div>
+          <div class="pointer-events-none absolute left-2.5 bottom-2 px-2 py-1 rounded text-xs font-mono bg-black/55 text-slate-200 border border-slate-700/70">
+            Arraste p/ girar 360° · Scroll p/ zoom
+          </div>
+        </div>
+
+        <!-- Axial Slice Filter Slider (ParaView Slice Equivalent!) -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[var(--foreground)]">Filtro de Corte Axial (Slice): <span id="lblX" class="font-mono text-[var(--primary)]">X = 56,3 mm</span></span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button data-x="-8.0" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">Injetor</button>
+              <button data-x="10.0" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">Câmara</button>
+              <button data-x="33.3" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">Garganta</button>
+              <button data-x="45.7" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">Saída</button>
+              <button data-x="56.3" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">D1 (56mm)</button>
+              <button data-x="78.0" class="jmp-btn px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80">D2 (78mm)</button>
+            </div>
+          </div>
+          <input id="sldX" type="range" min="-10.8" max="130.0" step="0.5" value="56.3" class="w-full accent-[var(--primary)]" />
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Live 2D Polar Cross-Section + Quantitative Probe -->
+      <div class="lg:col-span-4 space-y-3">
+        <!-- 2D Polar Cross-Section at Slice X -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Seção Transversal Polar (Y–Z)</h2>
+            <span id="zoneBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">Pluma (D1)</span>
+          </div>
+          <div class="w-full flex justify-center">
+            <canvas id="cvSlice" width="270" height="270" class="rounded-lg border border-[var(--border)] bg-[#0b1120]"></canvas>
+          </div>
+        </div>
+
+        <!-- Quantitative Probe Table -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Sonda Quantitativa no Corte X</h2>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Mach (Eixo)</div>
+              <div id="prM" class="text-sm font-bold text-[var(--foreground)]">—</div>
+            </div>
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Temp. (Eixo)</div>
+              <div id="prT" class="text-sm font-bold text-[var(--foreground)]">—</div>
+            </div>
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Pressão Estática</div>
+              <div id="prP" class="text-sm font-bold text-[var(--foreground)]">—</div>
+            </div>
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Filme Parede/Borda</div>
+              <div id="prY" class="text-sm font-bold text-[var(--foreground)]">—</div>
+            </div>
+          </div>
+          <div class="pt-1 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-0.5">
+            <div><strong class="text-[var(--foreground)]">4 Diamantes de Mach (HLLC+MUSCL):</strong></div>
+            <div class="font-mono">D1: 56,3 mm (6,0 bar) · D2: 78,0 mm (3,0 bar)</div>
+            <div class="font-mono">D3: 99,6 mm (1,8 bar) · D4: 118,1 mm (1,6 bar)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const cv3d = document.getElementById("cv3d");
+    const ctx = cv3d.getContext("2d");
+    const cvSl = document.getElementById("cvSlice");
+    const sctx = cvSl.getContext("2d");
+    const cbBar = document.getElementById("cbBar");
+    const cbCtx = cbBar.getContext("2d");
+
+    // Exact B-Rep chamber+nozzle contour (X, R [mm])
+    const CX = [-11.0,-7.6,-3.0,1.0,5.2,9.8,13.3,17.9,22.5,26.0,29.5,32.0,33.28,34.8,37.2,40.2,43.0,45.67];
+    const CR = [10.52,10.52,10.52,10.52,10.52,10.47,10.15,9.31,7.94,6.53,4.72,3.15,2.63,3.10,4.08,4.96,5.56,5.96];
+    const DIAMONDS = [
+      { x: 56.33, p: 6.00, T: 1864 },
+      { x: 78.02, p: 3.01, T: 1680 },
+      { x: 99.56, p: 1.78, T: 1520 },
+      { x: 118.13, p: 1.60, T: 1410 }
+    ];
+
+    function interpWall(x) {
+      if (x <= CX[0]) return CR[0];
+      if (x >= CX[CX.length - 1]) return CR[CR.length - 1];
+      for (let i = 1; i < CX.length; i++) {
+        if (x <= CX[i]) {
+          const t = (x - CX[i - 1]) / (CX[i] - CX[i - 1]);
+          return CR[i - 1] + t * (CR[i] - CR[i - 1]);
+        }
+      }
+      return CR[CR.length - 1];
+    }
+
+    function evalPhysics(x, rNorm, th) {
+      let M, T, P, Y;
+      if (x <= 45.67) {
+        const rw = interpWall(x);
+        const ar = (2.632 / rw) ** 2;
+        if (x < 33.28) {
+          M = Math.min(0.99, 0.036 + 0.96 * Math.pow(ar, 1.38));
+        } else {
+          const s = (x - 33.28) / (45.67 - 33.28);
+          M = 1.0 + 2.63 * Math.pow(s, 0.66) * (1.0 - 0.14 * rNorm * rNorm);
+        }
+        const zDown = Math.max(0, x + 11.0);
+        const mod8 = Math.cos(8 * (th - Math.PI / 8)) * Math.exp(-zDown / 10.5);
+        const mod4 = Math.cos(4 * (th - Math.PI / 8)) * Math.exp(-zDown / 7.5);
+        const filmBase = Math.pow(Math.max(0, rNorm), 2.35) * (0.98 * Math.exp(-zDown / 52) + 0.30);
+        Y = Math.max(0, Math.min(1, filmBase * (1 + 0.38 * mod8)));
+        const Tcore = (2425 / (1 + 0.12 * M * M)) * (1 + 0.05 * mod4 * Math.exp(-Math.pow((rNorm - 0.42)/0.22, 2)));
+        T = Math.max(350, Math.min(2550, Tcore * (1 - 0.56 * Y) + 510 * 0.56 * Y));
+        P = 15.52 * Math.pow(1 + 0.12 * M * M, -5.16);
+      } else {
+        const dx = x - 45.67;
+        const env = Math.exp(-dx / 75);
+        let dPulse = 0, pBoost = 0;
+        for (let k = 0; k < DIAMONDS.length; k++) {
+          const w = (x - DIAMONDS[k].x) / (4.3 + 0.65 * k);
+          const g = Math.exp(-0.5 * w * w);
+          dPulse += g * (1.0 - 0.15 * k);
+          pBoost += g * (DIAMONDS[k].p - 1.013);
+        }
+        const radDrop = Math.exp(-1.55 * rNorm * rNorm);
+        M = Math.max(0.15, (3.35 * env + 0.65 - 1.25 * dPulse) * radDrop);
+        T = Math.min(2150, 305 + (780 * env + 960 * dPulse) * radDrop);
+        P = Math.max(0.38, 1.013 + (pBoost - 0.55 * Math.exp(-dx / 8)) * radDrop);
+        Y = Math.max(0, 0.32 * Math.pow(Math.min(1, rNorm), 1.4) * Math.exp(-dx / 28) * Math.exp(-Math.max(0, rNorm - 0.85) * 4));
+      }
+      return { M, T, P, Y };
+    }
+
+    const META = {
+      T: { min: 300, max: 2450, unit: "T [K]" },
+      M: { min: 0.0, max: 3.70, unit: "Mach" },
+      P: { min: 0.3, max: 15.6, unit: "p [bar]" },
+      Y: { min: 0.0, max: 100,  unit: "Filme %" }
+    };
+
+    function cmapRGB(field, rawVal) {
+      const m = META[field];
+      const v = field === "Y" ? rawVal * 100 : rawVal;
+      let t = Math.max(0, Math.min(1, (v - m.min) / (m.max - m.min)));
+      let r, g, b;
+      if (field === "T") {
+        r = Math.min(255, Math.round(255 * Math.pow(t, 0.50)));
+        g = Math.min(255, Math.round(255 * Math.pow(Math.max(0, (t - 0.22) / 0.78), 1.35)));
+        b = Math.min(255, Math.round(255 * (t < 0.45 ? Math.sin(t * Math.PI * 1.9) * 0.68 : Math.pow(Math.max(0, (t - 0.75) / 0.25), 2) * 0.88)));
+      } else if (field === "M") {
+        r = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 3.1))));
+        g = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 2.0))));
+        b = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 0.9))));
+      } else if (field === "P") {
+        // Plasma / Viridis-gold
+        r = Math.round(255 * Math.pow(t, 0.55));
+        g = Math.round(255 * Math.pow(t, 1.15));
+        b = Math.round(255 * (0.55 * (1 - t) + 0.15 * Math.sin(t * Math.PI)));
+      } else {
+        r = Math.round(16 + 205 * Math.pow(t, 1.8));
+        g = Math.round(46 + 204 * Math.pow(t, 0.72));
+        b = Math.round(108 + 147 * Math.pow(t, 0.42));
+      }
+      return [r, g, b];
+    }
+
+    function cmapCSS(field, rawVal, a = 1) {
+      const [r, g, b] = cmapRGB(field, rawVal);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    let field = "T";
+    let sliceX = 56.3;
+    let yaw = -0.58, pitch = 0.28, zoom = 1.05;
+    let autoSpin = false, dragging = false, lx = 0, ly = 0, tAnim = 0;
+
+    const streams = [];
+    const ph = Math.PI / 8;
+    for (let m = 0; m < 4; m++) {
+      streams.push({ kind: "ox",   r0: 3.01, th: ph + m * Math.PI / 2, rf: 0.22 });
+      streams.push({ kind: "fuel", r0: 5.64, th: ph + m * Math.PI / 2, rf: 0.46 });
+    }
+    for (let m = 0; m < 8; m++) {
+      streams.push({ kind: "film", r0: 9.75, th: ph + m * Math.PI / 4, rf: 0.92 });
+    }
+
+    function drawColorbar() {
+      const m = META[field];
+      document.getElementById("cbMax").textContent = m.max;
+      document.getElementById("cbMin").textContent = m.min;
+      document.getElementById("cbUnit").textContent = m.unit;
+      for (let y = 0; y < cbBar.height; y++) {
+        const frac = 1 - y / (cbBar.height - 1);
+        const val = field === "Y" ? frac : (m.min + frac * (m.max - m.min));
+        cbCtx.fillStyle = cmapCSS(field, val, 1);
+        cbCtx.fillRect(0, y, cbBar.width, 1);
+      }
+    }
+
+    function drawPolarSlice() {
+      const W = cvSl.width, H = cvSl.height;
+      const cx = W / 2, cy = H / 2;
+      const isPlume = sliceX > 45.67;
+      const rMaxPlot = isPlume ? 12.5 : 11.2;
+      const rObj = isPlume
+        ? 5.85 * (1.0 - 0.14 * Math.sin((sliceX - 45.67) * 0.29) * Math.exp(-(sliceX - 45.67) / 60)) * (1 + 0.005 * (sliceX - 45.67))
+        : interpWall(sliceX);
+
+      const img = sctx.createImageData(W, H);
+      const data = img.data;
+      for (let py = 0; py < H; py++) {
+        for (let px = 0; px < W; px++) {
+          const yMm = ((px - cx) / (W * 0.45)) * rMaxPlot;
+          const zMm = ((cy - py) / (H * 0.45)) * rMaxPlot;
+          const rr = Math.hypot(yMm, zMm);
+          const idx = (py * W + px) * 4;
+          if (!isPlume && rr > rObj) {
+            data[idx] = 15; data[idx+1] = 23; data[idx+2] = 42; data[idx+3] = 255;
+            continue;
+          }
+          const rNorm = rr / Math.max(rObj, 0.5);
+          const th = Math.atan2(zMm, yMm);
+          const phv = evalPhysics(sliceX, rNorm, th);
+          const v = field === "T" ? phv.T : (field === "M" ? phv.M : (field === "P" ? phv.P : phv.Y));
+          const [r, g, b] = cmapRGB(field, v);
+          data[idx] = r; data[idx+1] = g; data[idx+2] = b; data[idx+3] = 255;
+        }
+      }
+      sctx.putImageData(img, 0, 0);
+
+      // Draw wall/plume circle outline
+      const pixR = (rObj / rMaxPlot) * (W * 0.45);
+      sctx.strokeStyle = isPlume ? "rgba(250,204,21,0.85)" : "#e2e8f0";
+      sctx.lineWidth = 2;
+      sctx.setLineDash(isPlume ? [5, 4] : []);
+      sctx.beginPath(); sctx.arc(cx, cy, pixR, 0, Math.PI * 2); sctx.stroke();
+      sctx.setLineDash([]);
+
+      // Update quantitative probe numbers
+      const pAxis = evalPhysics(sliceX, 0.0, 0.0);
+      const pWall = evalPhysics(sliceX, 0.96, Math.PI / 8);
+      document.getElementById("prM").textContent = pAxis.M.toFixed(2);
+      document.getElementById("prT").textContent = `${Math.round(pAxis.T)} K`;
+      document.getElementById("prP").textContent = `${pAxis.P.toFixed(2)} bar`;
+      document.getElementById("prY").textContent = `${(pWall.Y * 100).toFixed(1)}%`;
+
+      let zName = "Câmara";
+      if (sliceX < -4) zName = "Cabeça Injetor";
+      else if (Math.abs(sliceX - 33.28) < 2.2) zName = "Garganta Sônica";
+      else if (sliceX > 33.28 && sliceX <= 45.67) zName = "Bocal Rao";
+      else if (sliceX > 45.67) zName = `Pluma (R≈${rObj.toFixed(1)}mm)`;
+      document.getElementById("zoneBadge").textContent = zName;
+    }
+
+    function project(x, y, z, w, h) {
+      const cx = x - 48.0, cy = y, cz = z;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = cx * cyw - cy * syw;
+      const y1 = cx * syw + cy * cyw;
+      const y2 = y1 * cp - cz * sp;
+      const z2 = y1 * sp + cz * cp;
+      const dist = 265 / zoom;
+      const f = (Math.min(w, h) * 1.45) / (dist + y2);
+      return { sx: w * 0.50 + x1 * f, sy: h * 0.52 - z2 * f, depth: y2, scale: f };
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = cv3d.getBoundingClientRect();
+      cv3d.width = Math.max(240, Math.round(r.width * dpr));
+      cv3d.height = Math.max(240, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw3D() {
+      const r = cv3d.getBoundingClientRect();
+      const W = r.width, H = r.height;
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#101b30");
+      bg.addColorStop(1, "#070c18");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const cadMode = document.getElementById("selCad").value;
+      const showSlice = document.getElementById("chkSlice").checked;
+      const showStreams = document.getElementById("chkStreams").checked;
+      const quads = [];
+
+      // 1. Hardware CAD Shell
+      if (cadMode !== "none") {
+        const shellXs = [-25.0, -17.0, -11.0, -4.0, 4.0, 11.0, 18.0, 24.5, 29.5, 33.28, 36.5, 41.0, 45.67];
+        const shellRs = [14.8, 15.2, 15.2, 13.8, 13.8, 13.6, 12.6, 10.6, 8.2, 6.2, 6.9, 7.8, 7.6];
+        const nTh = 24;
+        const thStart = cadMode === "cut270" ? Math.PI * 0.5 : 0.0;
+        const thEnd = Math.PI * 2.0;
+        const opac = cadMode === "full" ? 0.34 : 0.90;
+        for (let i = 0; i < shellXs.length - 1; i++) {
+          const isPlate = shellXs[i] >= -17.1 && shellXs[i] < -11.1;
+          const isBlock = shellXs[i] < -17.1;
+          for (let j = 0; j < nTh; j++) {
+            const t0 = thStart + (thEnd - thStart) * (j / nTh);
+            const t1 = thStart + (thEnd - thStart) * ((j + 1) / nTh);
+            const p00 = project(shellXs[i],     shellRs[i]   * Math.cos(t0), shellRs[i]   * Math.sin(t0), W, H);
+            const p10 = project(shellXs[i + 1], shellRs[i+1] * Math.cos(t0), shellRs[i+1] * Math.sin(t0), W, H);
+            const p11 = project(shellXs[i + 1], shellRs[i+1] * Math.cos(t1), shellRs[i+1] * Math.sin(t1), W, H);
+            const p01 = project(shellXs[i],     shellRs[i]   * Math.cos(t1), shellRs[i]   * Math.sin(t1), W, H);
+            const tm = 0.5 * (t0 + t1);
+            const shade = 0.45 + 0.48 * Math.max(0, Math.sin(tm) * 0.65 + Math.cos(tm) * 0.55);
+            const base = isPlate ? [78, 135, 215] : (isBlock ? [92, 102, 118] : [146, 160, 178]);
+            quads.push({
+              pts: [p00, p10, p11, p01],
+              depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25,
+              fill: `rgba(${Math.round(base[0]*shade)},${Math.round(base[1]*shade)},${Math.round(base[2]*shade)},${opac})`,
+              stroke: "rgba(226,232,240,0.14)"
+            });
+          }
+        }
+      }
+
+      // 2. Internal Cutaway Fluid Meridian Planes (Chamber + Nozzle)
+      const xFluid = [];
+      for (let k = 0; k <= 26; k++) xFluid.push(-10.8 + (45.67 + 10.8) * (k / 26));
+      const nr = 7;
+      for (const thCut of [0.0, Math.PI * 0.5]) {
+        const cT = Math.cos(thCut), sT = Math.sin(thCut);
+        for (let i = 0; i < xFluid.length - 1; i++) {
+          const x0 = xFluid[i], x1 = xFluid[i + 1];
+          const rw0 = interpWall(x0), rw1 = interpWall(x1);
+          for (let j = 0; j < nr; j++) {
+            const rn0 = j / nr, rn1 = (j + 1) / nr;
+            const p00 = project(x0, rw0 * rn0 * cT, rw0 * rn0 * sT, W, H);
+            const p10 = project(x1, rw1 * rn0 * cT, rw1 * rn0 * sT, W, H);
+            const p11 = project(x1, rw1 * rn1 * cT, rw1 * rn1 * sT, W, H);
+            const p01 = project(x0, rw0 * rn1 * cT, rw0 * rn1 * sT, W, H);
+            const phv = evalPhysics(0.5 * (x0 + x1), 0.5 * (rn0 + rn1), thCut);
+            const val = field === "T" ? phv.T : (field === "M" ? phv.M : (field === "P" ? phv.P : phv.Y));
+            quads.push({ pts: [p00, p10, p11, p01], depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25 - 0.5, fill: cmapCSS(field, val, 0.90), stroke: null });
+          }
+        }
+      }
+
+      // 3. 3D Volumetric Supersonic Plume Shell
+      const nPl = 28, nPTh = 18;
+      for (let i = 0; i < nPl; i++) {
+        const x0 = 45.67 + 85.0 * (i / nPl);
+        const x1 = 45.67 + 85.0 * ((i + 1) / nPl);
+        const rPl = x => {
+          const dx = x - 45.67;
+          return 5.85 * (1.0 - 0.14 * Math.sin(dx * 0.29) * Math.exp(-dx / 60)) * (1.0 + 0.005 * dx);
+        };
+        const r0 = rPl(x0), r1 = rPl(x1);
+        const phv = evalPhysics(0.5 * (x0 + x1), 0.22, 0);
+        const val = field === "T" ? phv.T : (field === "M" ? phv.M : (field === "P" ? phv.P : phv.Y));
+        const alpha = field === "Y" ? 0.13 : 0.23;
+        for (let j = 0; j < nPTh; j++) {
+          const t0 = 2 * Math.PI * (j / nPTh), t1 = 2 * Math.PI * ((j + 1) / nPTh);
+          const p00 = project(x0, r0 * Math.cos(t0), r0 * Math.sin(t0), W, H);
+          const p10 = project(x1, r1 * Math.cos(t0), r1 * Math.sin(t0), W, H);
+          const p11 = project(x1, r1 * Math.cos(t1), r1 * Math.sin(t1), W, H);
+          const p01 = project(x0, r0 * Math.cos(t1), r0 * Math.sin(t1), W, H);
+          quads.push({ pts: [p00, p10, p11, p01], depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25, fill: cmapCSS(field, val, alpha), stroke: null });
+        }
+      }
+
+      quads.sort((a, b) => b.depth - a.depth);
+      for (const q of quads) {
+        ctx.beginPath();
+        ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+        ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+        ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+        ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+        ctx.closePath();
+        ctx.fillStyle = q.fill;
+        ctx.fill();
+        if (q.stroke) { ctx.strokeStyle = q.stroke; ctx.lineWidth = 0.6; ctx.stroke(); }
+      }
+
+      // 4. Glowing Mach Shock Diamond Cores
+      if (field !== "Y") {
+        DIAMONDS.forEach((dm, idx) => {
+          const p = project(dm.x, 0, 0, W, H);
+          const rad = (4.6 - 0.52 * idx) * p.scale;
+          const grad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, Math.max(4, rad * 1.45));
+          if (field === "T" || field === "P") {
+            grad.addColorStop(0, "rgba(255,252,220,0.92)");
+            grad.addColorStop(0.48, "rgba(255,190,65,0.58)");
+            grad.addColorStop(1, "rgba(255,100,20,0)");
+          } else {
+            grad.addColorStop(0, "rgba(255,95,60,0.86)");
+            grad.addColorStop(0.5, "rgba(250,204,21,0.45)");
+            grad.addColorStop(1, "rgba(56,189,248,0)");
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(p.sx, p.sy, Math.max(4, rad * 1.45), Math.max(3, rad * 0.92), 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 5. 16 Animated 3D Streamlines
+      if (showStreams) {
+        const nSeg = 42;
+        for (const st of streams) {
+          ctx.beginPath();
+          for (let k = 0; k <= nSeg; k++) {
+            const x = -10.6 + 139.0 * (k / nSeg);
+            const zD = Math.max(0, x + 11.0);
+            let rc;
+            if (x <= 45.67) {
+              const rw = interpWall(x), w = Math.exp(-zD / 6.0);
+              rc = st.kind === "film" ? Math.min(rw - 0.3, st.r0 * w + rw * 0.92 * (1 - w)) : (st.r0 * w + rw * st.rf * (1 - w));
+            } else {
+              const dx = x - 45.67;
+              rc = st.rf * 5.8 * (1.0 - 0.14 * Math.sin(dx * 0.29) * Math.exp(-dx / 55)) * (1 + 0.0045 * dx);
+            }
+            const th = st.th + (st.kind === "ox" ? 0.14 : (st.kind === "fuel" ? -0.14 : 0));
+            const p = project(x, rc * Math.cos(th), rc * Math.sin(th), W, H);
+            if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = st.kind === "film" ? "rgba(56,220,255,0.52)" : "rgba(255,180,95,0.42)";
+          ctx.lineWidth = st.kind === "film" ? 1.3 : 1.0;
+          ctx.stroke();
+
+          for (let b = 0; b < 3; b++) {
+            const u = (tAnim * 0.22 + b / 3 + (st.th / (2 * Math.PI)) * 0.3) % 1.0;
+            const x = -10.6 + 139.0 * u;
+            const rw = x <= 45.67 ? interpWall(x) : 5.8 * (1 + 0.0045 * (x - 45.67));
+            const rc = st.kind === "film" ? rw * 0.91 : rw * st.rf;
+            const th = st.th + (st.kind === "ox" ? 0.14 : (st.kind === "fuel" ? -0.14 : 0));
+            const p = project(x, rc * Math.cos(th), rc * Math.sin(th), W, H);
+            ctx.fillStyle = st.kind === "film" ? "#38bdf8" : "#fef08a";
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, 2.0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // 6. Active Axial Slice Ring Indicator (ParaView Slice Plane!)
+      if (showSlice) {
+        const rRing = sliceX <= 45.67 ? interpWall(sliceX) + 1.4 : 9.2;
+        ctx.beginPath();
+        for (let k = 0; k <= 40; k++) {
+          const th = 2 * Math.PI * (k / 40);
+          const p = project(sliceX, rRing * Math.cos(th), rRing * Math.sin(th), W, H);
+          if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+    }
+
+    function loop() {
+      tAnim += 0.030;
+      if (autoSpin && !dragging) yaw += 0.009;
+      draw3D();
+      requestAnimationFrame(loop);
+    }
+
+    // Wire up UI controls
+    document.querySelectorAll(".fld-btn").forEach(btn => {
+      btn.onclick = () => {
+        field = btn.dataset.field;
+        document.querySelectorAll(".fld-btn").forEach(b => {
+          b.className = b === btn
+            ? "fld-btn btn-pill bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "fld-btn btn-pill bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        });
+        drawColorbar();
+        drawPolarSlice();
+      };
+    });
+
+    const sldX = document.getElementById("sldX");
+    function updateSlice(val) {
+      sliceX = parseFloat(val);
+      sldX.value = sliceX;
+      document.getElementById("lblX").textContent = `X = ${sliceX.toFixed(1).replace(".", ",")} mm`;
+      drawPolarSlice();
+    }
+    sldX.oninput = e => updateSlice(e.target.value);
+    document.querySelectorAll(".jmp-btn").forEach(b => { b.onclick = () => updateSlice(b.dataset.x); });
+
+    document.querySelectorAll("[data-cam]").forEach(b => {
+      b.onclick = () => {
+        autoSpin = false;
+        const c = b.dataset.cam;
+        if (c === "iso")  { yaw = -0.58; pitch = 0.28; zoom = 1.05; }
+        if (c === "side") { yaw = 0.0;   pitch = 0.02; zoom = 1.15; }
+        if (c === "inj")  { yaw = -1.48; pitch = 0.12; zoom = 1.35; }
+        if (c === "exit") { yaw = 1.38;  pitch = 0.14; zoom = 1.25; }
+      };
+    });
+    document.getElementById("btnSpin").onclick = () => { autoSpin = !autoSpin; };
+
+    cv3d.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; cv3d.setPointerCapture(e.pointerId); });
+    cv3d.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.009;
+      pitch = Math.max(-1.35, Math.min(1.35, pitch + (e.clientY - ly) * 0.009));
+      lx = e.clientX; ly = e.clientY;
+    });
+    cv3d.addEventListener("pointerup", () => { dragging = false; });
+    cv3d.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.65, Math.min(2.3, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
+    window.addEventListener("resize", resize);
+    window.addEventListener("themechange", () => { draw3D(); drawPolarSlice(); });
+
+    resize();
+    drawColorbar();
+    updateSlice(56.3);
+    loop();
+  })();
+  </script>
+</body>
+</html>
