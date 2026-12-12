@@ -63,6 +63,9 @@ BOLT_HOLE_DIA   = 3.100
 BOLT_PHASE_RAD  = -0.5 * math.pi
 
 # Calibrated 13.7% Film Cooling Orifices (N2O / Etanol 70%, O/F_core = 3.20 -> 13.77% total film!)
+# Phase rotated +22.5° so the existing physical Block 15b_v7 single Ø 1.0 mm Fuel feed @ 0° (3 o'clock)
+# impinges cleanly on the solid annular plenum floor midway between orifices (337.5° / 22.5°), ensuring uniform 360° distribution!
+ORIFICE_PHASE_DEG = 22.5
 OX_COUNT,   OX_DIA,   OX_R_IN,   OX_ANG_DEG   = 4, 1.05, 1.60, +22.0
 FUEL_COUNT, FUEL_DIA, FUEL_R_IN, FUEL_ANG_DEG = 4, 0.95, 7.05, -22.0
 FILM_COUNT, FILM_DIA, FILM_R_IN, FILM_ANG_DEG = 8, 0.55, 8.95, +14.0
@@ -118,8 +121,9 @@ def make_inclined_cylinder(
     return cq.Solid.makeCylinder(0.5 * dia_mm, length, p0 - axis * overshoot_up, axis)
 
 
-def build_channel_compound(count: int, dia: float, r_in: float, ang_deg: float) -> cq.Compound:
-    solids = [make_inclined_cylinder(r_in, ang_deg, dia, k * (2.0 * math.pi / count)) for k in range(count)]
+def build_channel_compound(count: int, dia: float, r_in: float, ang_deg: float, phase_deg: float = ORIFICE_PHASE_DEG) -> cq.Compound:
+    phase_rad = math.radians(phase_deg)
+    solids = [make_inclined_cylinder(r_in, ang_deg, dia, phase_rad + k * (2.0 * math.pi / count)) for k in range(count)]
     return cq.Compound.makeCompound(solids)
 
 
@@ -191,24 +195,21 @@ def build_7bolt_injector_plate(outer_wire: cq.Wire, slot_wires: list):
     return plate.val(), ox_fluid, fuel_fluid, film_fluid
 
 
-def build_opened_manifold_block():
+def build_positioned_manifold_block(open_torus_windows: bool = False):
     """
-    Loads motor_liquido_block_15b_v7, shifts it flush onto X_PLATE_BACK (-17.000 mm),
-    and opens 8 arcuate fuel-transfer windows through the 1.00 mm floor skin of its internal
-    R=6.0..10.0 mm toroidal fuel gallery so regenerative Etanol 70% flows seamlessly into the
-    Injector Plate's annular Fuel+Film plenum (R=4.60..10.15 mm)!
+    Loads the exact original motor_liquido_block_15b_v7 and shifts it flush onto X_PLATE_BACK (-17.000 mm).
+    By default (open_torus_windows=False), preserves the physical printed block unmodified because its
+    existing 1× Ø 1.0 mm Ox (center) and 1× Ø 1.0 mm Fuel (R ≈ 8 mm, 0°) orifices already act as
+    upstream anti-chugging restrictors (41% Pc Ox / 10–12% Pc Fuel) and mate cleanly to the +22.5° rotated plate!
     """
     blk_raw = cq.importers.importStep(STEP_BLOCK).val()
     blk_shifted = blk_raw.translate(cq.Vector(BLK_SHIFT_X, 0.0, 0.0))
+    if not open_torus_windows:
+        return blk_shifted
 
-    # Open 8 arcuate fuel-transfer ports (R = 6.75..9.25 mm, 30° arc each -> total area = 84 mm²!)
-    # spanning X = [X_PLATE_BACK - 2.20 .. X_PLATE_BACK + 0.40] so it cleanly breaks into the
-    # internal toroidal gallery (X_shifted = -22.00..-18.00 mm, centerline X = -20.00 mm, R_maj=8.0, R_min=2.0)!
-    # Note: at R = 8.0, torus reaches X = -18.00 mm (1.00 mm behind X_PLATE_BACK = -17.00 mm).
-    # At R = 6.9..9.1 mm, torus reaches X = -18.33 mm -> cutting to X = -19.20 mm cleanly opens full flow!
     r_in, r_out = 6.90, 9.10
     n_ports = 8
-    half_ang = math.radians(15.0) # 30° open arc, 15° solid bridge -> 8 strong spokes!
+    half_ang = math.radians(15.0)
     port_solids = []
     for k in range(n_ports):
         a0 = k * (2.0 * math.pi / n_ports) - half_ang
@@ -226,19 +227,18 @@ def build_opened_manifold_block():
         )
         port_solids.append(w.val())
 
-    blk_opened = cq.Workplane(obj=blk_shifted).cut(cq.Compound.makeCompound(port_solids)).val()
-    return blk_opened
+    return cq.Workplane(obj=blk_shifted).cut(cq.Compound.makeCompound(port_solids)).val()
 
 
 def main():
     print("[Assembly] Extracting exact 7-bolt flange & 5 regenerative slot profiles from Lstar_085...")
     outer_wire, slot_wires = extract_mating_face_wires(STEP_CHAMBER, X_CH_FACE)
 
-    print("[Assembly] Building 7-bolt Regenerative Film-Cooling Injector Plate...")
+    print(f"[Assembly] Building 7-bolt Regenerative Film-Cooling Injector Plate (orifice phase = +{ORIFICE_PHASE_DEG:.1f}°)...")
     plate_solid, ox_fl, fuel_fl, film_fl = build_7bolt_injector_plate(outer_wire, slot_wires)
 
-    print("[Assembly] Positioning & opening fuel transfer ports in motor_liquido_block_15b_v7...")
-    block_solid = build_opened_manifold_block()
+    print("[Assembly] Positioning unmodified original motor_liquido_block_15b_v7 flush at X = -17.00 mm...")
+    block_solid = build_positioned_manifold_block(open_torus_windows=False)
 
     print("[Assembly] Loading Combustion Chamber (conjunto_motor_injetor_Lstar_085)...")
     chamber_solid = cq.importers.importStep(STEP_CHAMBER).val()
@@ -254,30 +254,26 @@ def main():
 
     # Export individual STEP & STL parts
     step_plate = os.path.join(OUT_DIR, "InjectorPlate_7Bolt_Regen_FilmCooling.step")
-    step_block = os.path.join(OUT_DIR, "ManifoldBlock_15b_v7_OpenedFuelFeed.step")
+    step_block = os.path.join(OUT_DIR, "ManifoldBlock_15b_v7_Positioned.step")
     step_assy  = os.path.join(OUT_DIR, "Montagem_Completa_Camara_InjetorFilme_Bloco15b.step")
-    step_assy_root = os.path.join(BASE_DIR, "Montagem_Completa_Camara_InjetorFilme_Bloco15b.step")
-    step_plate_root = os.path.join(BASE_DIR, "InjectorPlate_7Bolt_Regen_FilmCooling.step")
 
     cq.exporters.export(plate_solid, step_plate, exportType="STEP")
-    cq.exporters.export(plate_solid, step_plate_root, exportType="STEP")
     cq.exporters.export(block_solid, step_block, exportType="STEP")
 
     # Export named, color-coded 3-Part Integrated CAD Assembly (.STEP AP214)
     assy = cq.Assembly(name="Motor_Liquido_Lstar085_InjetorFilme_15b_v7")
-    assy.add(chamber_solid, name="01_Camara_Combustao_Lstar085",     color=cq.Color(0.22, 0.56, 0.48, 1.0))
-    assy.add(plate_solid,   name="02_Injector_Plate_FilmCooling_7M3", color=cq.Color(0.75, 0.78, 0.82, 1.0))
-    assy.add(block_solid,   name="03_Bloco_Manifold_15b_v7_Aberto",  color=cq.Color(0.78, 0.45, 0.24, 1.0))
-    assy.save(step_assy, exportType="STEP")
-    assy.save(step_assy_root, exportType="STEP")
+    assy.add(chamber_solid, name="01_Camara_Combustao_Lstar085",          color=cq.Color(0.22, 0.56, 0.48, 1.0))
+    assy.add(plate_solid,   name="02_Injector_Plate_FilmCooling_7M3_22d5",color=cq.Color(0.75, 0.78, 0.82, 1.0))
+    assy.add(block_solid,   name="03_Bloco_Manifold_15b_v7_Original",     color=cq.Color(0.78, 0.45, 0.24, 1.0))
+    assy.export(step_assy)
 
     # Export high-precision STLs for studio rendering & 3D printing
-    cq.exporters.export(chamber_solid, os.path.join(OUT_DIR, "01_Camara_Lstar085.stl"),            exportType="STL", tolerance=0.02, angularTolerance=0.08)
-    cq.exporters.export(plate_solid,   os.path.join(OUT_DIR, "02_InjectorPlate_7Bolt.stl"),        exportType="STL", tolerance=0.01, angularTolerance=0.06)
-    cq.exporters.export(block_solid,   os.path.join(OUT_DIR, "03_Bloco_Manifold_15b_v7.stl"),      exportType="STL", tolerance=0.02, angularTolerance=0.08)
-    cq.exporters.export(ox_fl,         os.path.join(OUT_DIR, "04_Fluid_N2O.stl"),                  exportType="STL", tolerance=0.01, angularTolerance=0.08)
-    cq.exporters.export(fuel_fl,       os.path.join(OUT_DIR, "05_Fluid_Fuel.stl"),                 exportType="STL", tolerance=0.01, angularTolerance=0.08)
-    cq.exporters.export(film_fl,       os.path.join(OUT_DIR, "06_Fluid_FilmCooling.stl"),          exportType="STL", tolerance=0.01, angularTolerance=0.08)
+    cq.exporters.export(chamber_solid, os.path.join(STL_DIR, "01_Camara_Lstar085.stl"),            exportType="STL", tolerance=0.02, angularTolerance=0.08)
+    cq.exporters.export(plate_solid,   os.path.join(STL_DIR, "02_InjectorPlate_7Bolt.stl"),        exportType="STL", tolerance=0.01, angularTolerance=0.06)
+    cq.exporters.export(block_solid,   os.path.join(STL_DIR, "03_Bloco_Manifold_15b_v7.stl"),      exportType="STL", tolerance=0.02, angularTolerance=0.08)
+    cq.exporters.export(ox_fl,         os.path.join(STL_DIR, "04_Fluid_N2O.stl"),                  exportType="STL", tolerance=0.01, angularTolerance=0.08)
+    cq.exporters.export(fuel_fl,       os.path.join(STL_DIR, "05_Fluid_Fuel.stl"),                 exportType="STL", tolerance=0.01, angularTolerance=0.08)
+    cq.exporters.export(film_fl,       os.path.join(STL_DIR, "06_Fluid_FilmCooling.stl"),          exportType="STL", tolerance=0.01, angularTolerance=0.08)
 
     # Geometry & Hydraulics Summary
     ox_r_out   = OX_R_IN   + FLOOR_T * math.tan(math.radians(OX_ANG_DEG))
@@ -290,6 +286,9 @@ def main():
     pb = plate_solid.BoundingBox()
     bb = block_solid.BoundingBox()
     cb = chamber_solid.BoundingBox()
+
+    step_plate_root = step_plate
+    step_assy_root  = step_assy
 
     print("========================================================================================================")
     print(" 3-PART INTEGRATED ASSEMBLY CERTIFICATION — Lstar_085 + 7-BOLT REGEN FILM INJECTOR + BLOCK 15b_v7")

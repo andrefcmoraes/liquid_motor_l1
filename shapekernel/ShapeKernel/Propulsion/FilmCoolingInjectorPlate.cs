@@ -157,6 +157,7 @@ namespace ShapeKernel
             OxChannelCount            = 4,
             FuelChannelCount          = 4,
             FilmChannelCount          = 8,
+            ChannelPhaseOffsetRad     = MathF.PI / 8.0f, // +22.5° offset so Block 15b_v7 single Ø1.0 mm Fuel jet @ 0° hits solid floor!
             OxOrificeDiaMM            = 1.05f,
             FuelOrificeDiaMM          = 0.95f,
             FilmOrificeDiaMM          = 0.55f,
