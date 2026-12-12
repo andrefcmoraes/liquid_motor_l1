@@ -4,6 +4,8 @@ cfd/assembly_Lstar085/cfd2_regen_circuit
 cfd/draco_6bolt/cfd_2d_axisym
 cfd/cfd_3d_injector/cfd3d_plenum
 cfd/cfd_3d_injector/cfd3d_chamber_spray
+cfd/cfd_3d_full_plume/cfd_plume_hllc
+cfd/cfd_3d_full_plume/results/_raw_*.png
 *.exe
 *.out
 *.o
