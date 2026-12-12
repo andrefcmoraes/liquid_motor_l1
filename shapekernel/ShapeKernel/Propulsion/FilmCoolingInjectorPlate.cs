@@ -108,6 +108,9 @@ namespace ShapeKernel
             return t > 1e-4f ? MathF.Max(0.0f, (chamberBoreRadiusMM - FilmOutletRadiusMM) / t) : float.PositiveInfinity;
         }
 
+        // --- Optional Pass-Through Regenerative Cooling Slots (for Regenerative Chambers like Lstar_085) ---
+        public RegenPassThroughSlotSpec? RegenPassThroughSlots { get; init; } = null;
+
         /// <summary>
         /// Auto-adapts a <see cref="FilmCoolingInjectorSpec"/> to any chamber <see cref="MatingInterface"/>.
         /// For the default Draco hybrid chamber (<c>BoreRadiusMM = 11.0 mm</c>), returns the exact baseline geometry.
@@ -130,11 +133,68 @@ namespace ShapeKernel
                 OxInletRadiusMM           = 1.65f * s,
                 FuelInletRadiusMM         = 7.35f * s,
                 FilmInletRadiusMM         = 9.25f * s,
-                OxOrificeDiaMM            = Math.Clamp(1.30f * MathF.Sqrt(s), 0.90f, 2.20f),
-                FuelOrificeDiaMM          = Math.Clamp(1.10f * MathF.Sqrt(s), 0.80f, 1.90f),
-                FilmOrificeDiaMM          = Math.Clamp(0.70f * MathF.Sqrt(s), 0.65f, 1.25f),
+                // Preserves calibrated 13.77% total film cooling ratio (N2O / EtOH 70%) while respecting >= 0.55 mm SLM minimum!
+                OxOrificeDiaMM            = Math.Clamp(1.05f * MathF.Sqrt(s), 0.70f, 2.20f),
+                FuelOrificeDiaMM          = Math.Clamp(0.95f * MathF.Sqrt(s), 0.65f, 1.90f),
+                FilmOrificeDiaMM          = Math.Clamp(0.55f * MathF.Sqrt(s), 0.55f, 1.25f),
             };
         }
+
+        /// <summary>
+        /// Exact validated 7-Bolt Pass-Through Regenerative Film-Cooling Injector Plate specification
+        /// from liquid_motor_l1 (mated 1:1 to Lstar_085 chamber + Block 15b_v7, 0.0000 mm³ clash).
+        /// </summary>
+        public static FilmCoolingInjectorSpec CreateLstar085SevenBoltPreset() => new()
+        {
+            AssemblyClearanceMM       = 0.00f,
+            PlateFloorThickMM         = 3.50f,
+            PlenumWallHeightMM        = 2.50f,
+            PlenumFloorFilletMM       = 0.30f,
+            InletBellmouthBlendMM     = 0.20f,
+            DividingWallInnerRadiusMM = 3.10f,
+            DividingWallOuterRadiusMM = 4.60f,
+            OuterPlenumRadiusMM       = 9.95f,
+            OxChannelCount            = 4,
+            FuelChannelCount          = 4,
+            FilmChannelCount          = 8,
+            OxOrificeDiaMM            = 1.05f,
+            FuelOrificeDiaMM          = 0.95f,
+            FilmOrificeDiaMM          = 0.55f,
+            DesignCoreOfRatio         = 3.20f,
+            OxInletRadiusMM           = 1.65f,
+            OxAngleDeg                = +22.0f,
+            FuelInletRadiusMM         = 7.15f,
+            FuelAngleDeg              = -22.0f,
+            FilmInletRadiusMM         = 8.95f,
+            FilmAngleDeg              = +14.0f,
+            RegenPassThroughSlots     = RegenPassThroughSlotSpec.CreateLstar085FiveSlotPreset(),
+        };
+    }
+
+    /// <summary>
+    /// Specification for axial pass-through regenerative cooling slots cut cleanly through the outer
+    /// flange ring of an injector plate (connecting chamber regen channels directly to an upper manifold block).
+    /// </summary>
+    public sealed class RegenPassThroughSlotSpec
+    {
+        public float InnerRadiusMM  { get; init; } = 11.721f;
+        public float OuterRadiusMM  { get; init; } = 12.321f;
+        public int   SlotCount      { get; init; } = 5;
+        public float SlotArcDeg     { get; init; } = 56.0f;  // ~78% open circumference across 5 slots (leaving 5 ribs!)
+        public float PhaseOffsetDeg { get; init; } = 0.0f;
+
+        public float ChannelHeightMM => OuterRadiusMM - InnerRadiusMM;
+        public float OpenArcFraction => Math.Clamp((SlotCount * SlotArcDeg) / 360.0f, 0.05f, 0.95f);
+        public float TotalFlowAreaMM2 => OpenArcFraction * MathF.PI * (OuterRadiusMM * OuterRadiusMM - InnerRadiusMM * InnerRadiusMM);
+
+        public static RegenPassThroughSlotSpec CreateLstar085FiveSlotPreset() => new()
+        {
+            InnerRadiusMM  = 11.721f,
+            OuterRadiusMM  = 12.321f,
+            SlotCount      = 5,
+            SlotArcDeg     = 56.0f,
+            PhaseOffsetDeg = 0.0f,
+        };
     }
 
     /// <summary>
@@ -262,7 +322,30 @@ namespace ShapeKernel
             => EvalInclinedChannelArrayRaw(p, Spec.FilmChannelCount, Spec.ChannelPhaseOffsetRad,
                 XFloor, XMate, Spec.FilmInletRadiusMM, Spec.FilmAngleDeg, Spec.FilmOrificeDiaMM);
 
-        /// <summary>Combined raw internal cavity/fluid cutter SDF (plenums + all 16 inclined orifices).</summary>
+        /// <summary>Axial pass-through regenerative cooling slots cut completely through the outer flange rim [XBack..XMate].</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float EvalRegenPassThroughSlotsRaw(in Vector3 p)
+        {
+            var slots = Spec.RegenPassThroughSlots;
+            if (slots == null || slots.SlotCount <= 0)
+                return float.PositiveInfinity;
+
+            float r  = MathF.Sqrt(p.Y * p.Y + p.Z * p.Z);
+            float th = MathF.Atan2(p.Z, p.Y);
+            float dThSlot = (2.0f * MathF.PI) / slots.SlotCount;
+            float phaseRad = slots.PhaseOffsetDeg * (MathF.PI / 180.0f);
+            float rel = MathF.Abs(SdfOps.FoldAngleSymmetric(th, phaseRad, dThSlot));
+
+            float halfArcRad = 0.5f * slots.SlotArcDeg * (MathF.PI / 180.0f);
+            float rMid = 0.5f * (slots.InnerRadiusMM + slots.OuterRadiusMM);
+            float dRad = MathF.Max(slots.InnerRadiusMM - r, r - slots.OuterRadiusMM);
+            float dArc = (rel - halfArcRad) * MathF.Max(r, rMid);
+            float dAx  = MathF.Max((XBack - 1.0f) - p.X, p.X - (XMate + 1.0f));
+
+            return SdfOps.SdBox2D(MathF.Max(dRad, dArc), dAx);
+        }
+
+        /// <summary>Combined raw internal cavity/fluid cutter SDF (plenums + all 16 inclined orifices + optional pass-through regen slots).</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float EvalAllCavitiesRaw(in Vector3 p)
         {
@@ -275,8 +358,26 @@ namespace ShapeKernel
             float kBlend = Spec.InletBellmouthBlendMM;
             float dOxSide   = SdfOps.SmoothMinC2(dOxPlenum, dOxChan, kBlend);
             float dFuelSide = SdfOps.SmoothMinC2(dFuelPlenum, MathF.Min(dFuelChan, dFilmChan), kBlend);
-            return MathF.Min(dOxSide, dFuelSide);
+            float dCore     = MathF.Min(dOxSide, dFuelSide);
+
+            if (Spec.RegenPassThroughSlots != null)
+                dCore = MathF.Min(dCore, EvalRegenPassThroughSlotsRaw(p));
+
+            return dCore;
         }
+
+        /// <summary>Audits orifice hydraulic stiffness (anti-chugging ΔP/Pc) and sizes an SLM-compatible upstream restrictor if needed.</summary>
+        public InjectorHydraulicAuditResult AuditHydraulics(
+            float chamberPressureBar,
+            float totalMassFlowGps,
+            float oxDensityKgM3 = 785.0f,
+            float fuelDensityKgM3 = 868.0f,
+            float dischargeCoeff = 0.70f)
+            => InjectorHydraulicAuditor.Audit(Spec, chamberPressureBar, totalMassFlowGps, oxDensityKgM3, fuelDensityKgM3, dischargeCoeff);
+
+        /// <summary>Audits SLM L-PBF internal channel diameter, build-axis inclination, and metal ligament compliance.</summary>
+        public SlmChannelPrintabilityReport AuditChannelPrintability()
+            => SlmChannelPrintabilityReport.AuditInjector(Spec);
 
         /// <summary>Phase-shifted outer envelope SDF ready for OpenVDB voxelization.</summary>
         public SdfField CreateOuterEnvelopeField()
@@ -338,15 +439,21 @@ namespace ShapeKernel
 
             var sb = new StringBuilder();
             sb.AppendLine($" [INJECTOR PLATE] Mated 1:1 to '{Interface.Name}' | X = {XBack:F2}..{XMate:F2} mm (Total H = {Spec.TotalHeightMM:F2} mm: Floor {Spec.PlateFloorThickMM:F2} + Wall {Spec.PlenumWallHeightMM:F2} mm)");
-            sb.AppendLine($" [FLANGE MATCH]   Exact {Interface.BoltCount}-Bolt Scalloped Contour | BCD Ø {2f * Interface.BcdRadiusMM:F1} mm | {Interface.BoltCount}× Ø {Interface.BoltHoleDiaMM:F1} mm (M4) | Rim R = {Interface.RimBaseRadiusMM:F2} mm");
-            sb.AppendLine($"                  Flat Chamber Face @ X = {XMate:F2} mm seals chamber AS568-020 O-Ring (R = {Interface.ORingMeanRadiusMM:F2} mm, land = {Interface.ORingMeanRadiusMM - 1.14f - Spec.OuterPlenumRadiusMM:F2} mm)");
+            sb.AppendLine($" [FLANGE MATCH]   Exact {Interface.BoltCount}-Bolt Scalloped Contour | BCD Ø {2f * Interface.BcdRadiusMM:F1} mm | {Interface.BoltCount}× Ø {Interface.BoltHoleDiaMM:F1} mm | Rim R = {Interface.RimBaseRadiusMM:F2} mm");
+            sb.AppendLine($"                  Flat Chamber Face @ X = {XMate:F2} mm (O-Ring R = {Interface.ORingMeanRadiusMM:F2} mm, land = {Interface.ORingMeanRadiusMM - 1.14f - Spec.OuterPlenumRadiusMM:F2} mm)");
+            if (Spec.RegenPassThroughSlots != null)
+            {
+                var rg = Spec.RegenPassThroughSlots;
+                sb.AppendLine($" [REGEN PASSAGE]  {rg.SlotCount}× Pass-Through Slots @ R = {rg.InnerRadiusMM:F3}..{rg.OuterRadiusMM:F3} mm (h = {rg.ChannelHeightMM:F2} mm, A_flow = {rg.TotalFlowAreaMM2:F1} mm²)");
+            }
             sb.AppendLine($" [PLENUMS]        Inner N2O Cavity: R <= {Spec.DividingWallInnerRadiusMM:F2} mm | Dividing Ring Wall: R = {Spec.DividingWallInnerRadiusMM:F2}..{Spec.DividingWallOuterRadiusMM:F2} mm (t = {Spec.DividingWallThickMM:F2} mm)");
             sb.AppendLine($"                  Outer Fuel + Film Annulus: R = {Spec.DividingWallOuterRadiusMM:F2}..{Spec.OuterPlenumRadiusMM:F2} mm (chamber bore R = {Interface.BoreRadiusMM:F2} mm)");
             sb.AppendLine($" [N2O CHANNELS]   {Spec.OxChannelCount}× Ø {Spec.OxOrificeDiaMM:F2} mm | R_in = {Spec.OxInletRadiusMM:F2} -> R_out = {Spec.OxOutletRadiusMM:F2} mm ({Spec.OxAngleDeg:+0.0;-0.0}° outward) | A_ox = {Spec.OxTotalAreaMM2:F2} mm²");
             sb.AppendLine($" [FUEL CHANNELS]  {Spec.FuelChannelCount}× Ø {Spec.FuelOrificeDiaMM:F2} mm | R_in = {Spec.FuelInletRadiusMM:F2} -> R_out = {Spec.FuelOutletRadiusMM:F2} mm ({Spec.FuelAngleDeg:+0.0;-0.0}° inward)  | A_fuel = {Spec.FuelCoreTotalAreaMM2:F2} mm²");
-            sb.AppendLine($" [IMPINGEMENT]    4× Unlike-Doublet Focus @ z = +{Spec.ImpingementDistanceMM:F2} mm downstream, R = {Spec.ImpingementRadiusMM:F2} mm | Face Metal Ligament = {faceLigament:F2} mm (Ox-Ox = {oxAdjLigament:F2} mm)");
+            sb.AppendLine($" [IMPINGEMENT]    {Spec.OxChannelCount}× Unlike-Doublet Focus @ z = +{Spec.ImpingementDistanceMM:F2} mm downstream, R = {Spec.ImpingementRadiusMM:F2} mm | Face Metal Ligament = {faceLigament:F2} mm (Ox-Ox = {oxAdjLigament:F2} mm)");
             sb.AppendLine($" [FILM COOLING]   {Spec.FilmChannelCount}× Ø {Spec.FilmOrificeDiaMM:F2} mm | R_in = {Spec.FilmInletRadiusMM:F2} -> R_out = {Spec.FilmOutletRadiusMM:F2} mm ({Spec.FilmAngleDeg:+0.0;-0.0}° outward) | A_film = {Spec.FilmTotalAreaMM2:F2} mm² ({100f * Spec.FilmFuelAreaFraction:F1}% fuel / {100f * Spec.TotalPropellantFilmFraction:F1}% total @ O/F={Spec.DesignCoreOfRatio:F1})");
             sb.AppendLine($"                  Wall Film Reach @ z = +{filmReach:F2} mm downstream onto Ø {2f * Interface.BoreRadiusMM:F1} mm chamber bore | Ox inlet clearance to wall = {Spec.DividingWallInnerRadiusMM - rOxFootIn:F2} mm");
+            sb.AppendLine($" {AuditChannelPrintability().Details}");
             return sb.ToString();
         }
     }

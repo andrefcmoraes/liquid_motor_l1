@@ -20,6 +20,7 @@ namespace ShapeKernel
     {
         N2O_Paraffin,
         N2O_Ethanol,
+        N2O_Ethanol70,
         LOX_RP1,
         LOX_Methane,
         LOX_Ethanol
@@ -41,12 +42,13 @@ namespace ShapeKernel
 
         public static PropellantThermochem Get(RocketPropellant p) => p switch
         {
-            RocketPropellant.N2O_Paraffin => new("N2O / Paraffin (C32H66)", 7.0f, 1615f, 0.926f, 1.22f, 3150f, 26.5f, 900f, 0.155f, 0.50f),
-            RocketPropellant.N2O_Ethanol  => new("N2O / Ethanol",           5.5f, 1570f, 0.940f, 1.23f, 3050f, 26.0f, 789f, 0.0f,   0.0f),
-            RocketPropellant.LOX_RP1      => new("LOX / RP-1",              2.35f, 1790f, 0.955f, 1.24f, 3550f, 23.0f, 810f, 0.0f,  0.0f),
-            RocketPropellant.LOX_Methane  => new("LOX / LCH4",              3.40f, 1855f, 0.960f, 1.23f, 3480f, 20.8f, 422f, 0.0f,  0.0f),
-            RocketPropellant.LOX_Ethanol  => new("LOX / Ethanol",           1.85f, 1680f, 0.950f, 1.23f, 3250f, 22.8f, 789f, 0.0f,  0.0f),
-            _                             => new("N2O / Paraffin (C32H66)", 7.0f, 1615f, 0.926f, 1.22f, 3150f, 26.5f, 900f, 0.155f, 0.50f),
+            RocketPropellant.N2O_Paraffin  => new("N2O / Paraffin (C32H66)", 7.0f, 1615f, 0.926f, 1.22f, 3150f, 26.5f, 900f, 0.155f, 0.50f),
+            RocketPropellant.N2O_Ethanol   => new("N2O / Ethanol 100%",      5.5f, 1570f, 0.940f, 1.23f, 3050f, 26.0f, 789f, 0.0f,   0.0f),
+            RocketPropellant.N2O_Ethanol70 => new("N2O / Ethanol 70%",       3.2f, 1405f, 0.940f, 1.24f, 2425f, 25.9f, 868f, 0.0f,   0.0f),
+            RocketPropellant.LOX_RP1       => new("LOX / RP-1",              2.35f, 1790f, 0.955f, 1.24f, 3550f, 23.0f, 810f, 0.0f,  0.0f),
+            RocketPropellant.LOX_Methane   => new("LOX / LCH4",              3.40f, 1855f, 0.960f, 1.23f, 3480f, 20.8f, 422f, 0.0f,  0.0f),
+            RocketPropellant.LOX_Ethanol   => new("LOX / Ethanol",           1.85f, 1680f, 0.950f, 1.23f, 3250f, 22.8f, 789f, 0.0f,  0.0f),
+            _                              => new("N2O / Paraffin (C32H66)", 7.0f, 1615f, 0.926f, 1.22f, 3150f, 26.5f, 900f, 0.155f, 0.50f),
         };
     }
 

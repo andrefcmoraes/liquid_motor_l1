@@ -25,10 +25,58 @@ namespace ShapeKernel.FilmCoolingInjector
 
         private static void Main(string[] args)
         {
+            if (Array.Exists(args, a => a.Equals("--audit-l1", StringComparison.OrdinalIgnoreCase)))
+            {
+                RunL1PhysicsAudit();
+                return;
+            }
             s_injectorOnly = Array.Exists(args, a => a.Equals("--injector-only", StringComparison.OrdinalIgnoreCase));
             // Default 0.140 mm voxel matches ShapeKernel.V21NewtonDemo for fast, certified full-assembly generation
             // (pass e.g. `0.090 --injector-only --exit` for ultra-high-res standalone injector plate!)
             Sh.Run(args, fDefaultVoxelMM: 0.140f, RunPipeline);
+        }
+
+        private static void RunL1PhysicsAudit()
+        {
+            Console.WriteLine("================================================================================");
+            Console.WriteLine(" ShapeKernel v2.2 — liquid_motor_l1 Propulsion, Hydraulic & Regenerative Audit");
+            Console.WriteLine("================================================================================");
+
+            var dp = RocketPropulsionSolver.SolveFromThrust(41.5f, 15.5f, RocketPropellant.N2O_Ethanol70, burnDurationSec: 3.0f);
+            Console.Write(dp.FormatSummary());
+
+            var l1Iface = new MatingInterface
+            {
+                Name               = "Lstar_085_7Bolt_Flange",
+                Frame              = new LocalFrame(new Vector3(-11.00f, 0f, 0f), Vector3.UnitX, Vector3.UnitY),
+                BoreRadiusMM       = 10.521f,
+                RimBaseRadiusMM    = 14.50f,
+                BcdRadiusMM        = 15.00f,
+                BoltCount          = 7,
+                BoltHoleDiaMM      = 3.10f,
+                EarRadiusMM        = 3.20f,
+                ORingMeanRadiusMM  = 11.15f,
+            };
+            var l1Spec = FilmCoolingInjectorSpec.CreateLstar085SevenBoltPreset();
+            var l1Plate = new FilmCoolingInjectorPlate(l1Iface, l1Spec);
+            Console.Write(l1Plate.FormatEngineeringSummary());
+
+            // Verify pass-through regenerative slot SDF evaluates INSIDE slot (< 0) and OUTSIDE rib (> 0)
+            float dInSlot = l1Plate.EvalRegenPassThroughSlotsRaw(new Vector3(-14.0f, 12.02f, 0.0f));
+            float dOnRib  = l1Plate.EvalRegenPassThroughSlotsRaw(new Vector3(-14.0f, 12.02f * MathF.Cos(36f * MathF.PI / 180f), 12.02f * MathF.Sin(36f * MathF.PI / 180f)));
+            Console.WriteLine($" [REGEN SDF CHK] Slot center SDF = {dInSlot:F3} mm (<0 open) | Rib SDF = {dOnRib:F3} mm (>0 solid)");
+
+            var hyd = l1Plate.AuditHydraulics(chamberPressureBar: 15.52f, totalMassFlowGps: 26.20f);
+            Console.Write(hyd.FormatSummary());
+
+            Console.Write(RegenerativeCoolingAuditor.AuditThroatConjugate(
+                CoolantFluidProps.WaterBench, 100.0f, 2.632f, 1.286f, 0.60f, 1.15f, 6.86f, filmCoolingFraction: 0.130f).FormatSummary());
+            Console.Write(RegenerativeCoolingAuditor.AuditThroatConjugate(
+                CoolantFluidProps.Ethanol70Flight, 8.75f, 2.632f, 1.286f, 0.60f, 1.15f, 6.86f, filmCoolingFraction: 0.000f).FormatSummary());
+            Console.Write(RegenerativeCoolingAuditor.AuditThroatConjugate(
+                CoolantFluidProps.Ethanol70Flight, 8.75f, 2.632f, 1.286f, 0.60f, 1.15f, 6.86f, filmCoolingFraction: 0.130f).FormatSummary());
+            Console.Write(RegenerativeCoolingAuditor.AuditThroatConjugate(
+                CoolantFluidProps.Ethanol70Flight, 8.75f, 2.632f, 1.286f, 0.60f, 0.55f, 6.86f, filmCoolingFraction: 0.170f).FormatSummary());
         }
 
         private static void RunPipeline(string outDir)

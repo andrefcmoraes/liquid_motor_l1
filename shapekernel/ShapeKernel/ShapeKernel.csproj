@@ -9,9 +9,9 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
 
     <PackageId>ShapeKernel</PackageId>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Authors>Custom Computational Geometry &amp; Propulsion Engineering</Authors>
-    <Description>ShapeKernel v2.1 (Newton-Class Computational Engineering Model) built on PicoGK.Aero: modular Core/Lattices/Propulsion/Turbomachinery/Mechanics architecture, fluent SdfField algebra graph, Physics-to-Hardware RocketPropulsionSolver, automated L-PBF DfAM Overhang &amp; Min-Wall Physics Auditor, typed MatingInterface AssemblyEngine, analytic-gradient TPMS (Sheet &amp; Skeletal), 60°/90° conformal grids, BEM NACA a=0.8 EDFs, DIN 3975 kinematic-hobbed worm drives, and LEAP 71 AeroGlassRenderer.</Description>
+    <Description>ShapeKernel v2.2 (Newton-Class Computational Engineering Model) built on PicoGK.Aero: modular Core/Lattices/Propulsion/Turbomachinery/Mechanics architecture, fluent SdfField algebra graph, Physics-to-Hardware RocketPropulsionSolver (incl. N2O/Ethanol 70%), pass-through regenerative FilmCoolingInjectorPlate (6-bolt &amp; 7-bolt Lstar_085 presets), 2D CFD-calibrated RegenerativeCoolingAuditor (conjugate SS 316L wall + throat-step guard), InjectorHydraulicAuditor (anti-chugging ΔP/Pc + SLM restrictor sizing), and automated L-PBF DfAM Overhang/Min-Wall/Channel Physics Auditor.</Description>
   </PropertyGroup>
 
   <ItemGroup>
