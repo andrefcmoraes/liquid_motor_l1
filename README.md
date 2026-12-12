@@ -37,6 +37,10 @@ Projeto completo de engenharia mecânica (CAD B-Rep paramétrico em OpenCASCADE 
 liquid_motor_l1/
 ├── README.md                                  # Este guia + instruções passo a passo
 ├── LEARN.md                                   # Lições técnicas de CAD B-Rep, SLM, CFD 2D e Hidráulica
+├── shapekernel/                               # Projeto C#/.NET completo (compila standalone com dotnet build!)
+│   ├── PicoGK.Aero/                           # Wrapper Aero + QEM + Materiais L-PBF + Renderer
+│   ├── ShapeKernel/                           # Biblioteca geométrica (inclui Propulsion/FilmCoolingInjectorPlate.cs)
+│   └── ShapeKernel.FilmCoolingInjector/       # Executável voxel/SDF (Program.cs + .csproj)
 ├── inputs/                                    # Entradas originais (croquis D1_1/D1_2, STEPs originais, ref CFD)
 │   ├── sketches/                              # D1_1.jpg (vista superior), D1_2.jpg (vista em corte)
 │   ├── step/                                  # conjunto_motor_injetor_Lstar_085.step, motor_liquido_block_15b_v7.step
@@ -49,18 +53,26 @@ liquid_motor_l1/
 │   │   ├── InjectorPlate_7Bolt_Regen_FilmCooling.step
 │   │   ├── ManifoldBlock_15b_v7_OpenedFuelFeed.step
 │   │   └── stl/                               # Malhas STL de alta resolução (3 sólidos + 3 volumes de fluido)
-│   └── injector_6bolt_draco/                  # Fase 1 — Injector Plate 6× M4 (C# ShapeKernel + STEP + Blueprint)
+│   └── injector_6bolt_draco/                  # Fase 1 — Injector Plate 6× M4 (STEP + Blueprint + Scripts)
 ├── cfd/
 │   ├── assembly_Lstar085/                     # PRINCIPAL — CFD 1 + CFD 2 + Acoplamento SS 316L da montagem integrada
 │   │   ├── extract_brep_contours.py           # Extrai brep_hot_contour.csv e brep_regen_channel.csv do STEP real
-│   │   ├── cfd1_hotgas_Lstar085.cpp           # Solver FVM C++ 2D compressível + espécie filme (HLLC + MUSCL + RK2)
-│   │   ├── cfd2_regen_circuit.cpp             # Solver FVM C++ 2D viscoso Chorin AC + auditoria ΔP 3 peças
+│   │   ├── cfd1_hotgas_Lstar085.cpp           # Solver C++ FVM 2D compressível + espécie filme (HLLC + MUSCL + RK2)
+│   │   ├── cfd2_regen_circuit.cpp             # Solver C++ FVM 2D viscoso Chorin AC + auditoria ΔP 3 peças
 │   │   ├── plot_cfd_Lstar085_pdf.py           # Gera acoplamento conjugado, 3 figuras PNG e PDF A4 de 2 páginas
 │   │   └── results/                           # Todos os CSVs de campo/parede/convergência e JSONs de resumo
 │   └── draco_6bolt/                           # CFD 2D da fase anterior (Câmara Draco 6-parafusos)
+│       ├── cfd_2d_axisym.cpp                  # Solver C++ FVM 2D compressível da Câmara Draco
+│       ├── plot_cfd_and_pdf.py
+│       └── results/
 ├── reports/                                   # Relatórios PDF A4 e Markdown
-└── docs/images/                               # Renders 3D, blueprints 2D e figuras CFD em alta resolução
+└── docs/                                      # studio_render.py + renders 3D, blueprints 2D e figuras CFD
 ```
+
+### Acesso Rápido aos Códigos-Fonte Principais
+- **C++ CFD 2D (Montagem Integrada `Lstar_085`):** [`cfd/assembly_Lstar085/cfd1_hotgas_Lstar085.cpp`](cfd/assembly_Lstar085/cfd1_hotgas_Lstar085.cpp) (escoamento quente compressível + filme) e [`cfd/assembly_Lstar085/cfd2_regen_circuit.cpp`](cfd/assembly_Lstar085/cfd2_regen_circuit.cpp) (canal regenerativo viscoso 2D + circuito 3 peças)
+- **C++ CFD 2D (Fase 1 — Câmara Draco):** [`cfd/draco_6bolt/cfd_2d_axisym.cpp`](cfd/draco_6bolt/cfd_2d_axisym.cpp)
+- **C# ShapeKernel (Injetor Voxel/SDF + Biblioteca Completa):** [`shapekernel/ShapeKernel/Propulsion/FilmCoolingInjectorPlate.cs`](shapekernel/ShapeKernel/Propulsion/FilmCoolingInjectorPlate.cs) e [`shapekernel/ShapeKernel.FilmCoolingInjector/Program.cs`](shapekernel/ShapeKernel.FilmCoolingInjector/Program.cs)
 
 ---
 
@@ -74,6 +86,9 @@ sudo apt-get update && sudo apt-get install -y g++ python3 python3-pip
 
 # Bibliotecas Python (CAD B-Rep OpenCASCADE + Pós-processamento CFD/PDF)
 pip install cadquery numpy matplotlib pillow
+
+# Opcional: .NET 9/10 SDK para compilar/executar o projeto C# ShapeKernel
+dotnet build shapekernel/ShapeKernel.FilmCoolingInjector/ShapeKernel.FilmCoolingInjector.csproj
 ```
 
 ### Passo 1 — Reconstruir a Montagem B-Rep 3D (STEP AP214 + STLs)

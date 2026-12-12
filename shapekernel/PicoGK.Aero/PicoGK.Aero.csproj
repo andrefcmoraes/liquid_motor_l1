@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
+    <!-- Local NuGet Package Metadata -->
+    <PackageId>PicoGK.Aero</PackageId>
+    <Version>2.4.0-custom.1</Version>
+    <Authors>Custom Propulsion &amp; Computational Geometry Engineering</Authors>
+    <Description>Customized Aerospace Edition of PicoGK 2.4.0: native in-memory Adaptive QEM Mesh Decimation (&lt;25 um, strict 2-manifold Open/NM=0/0), indexed .3MF export, automated Boolean clearance audits, continuous DfAM SDF primitives, O(1) Geodesic Spherical Isogrid, ISO 228-1 BSP port standards, and L-PBF alloy database.</Description>
+    <PackageTags>PicoGK;OpenVDB;QEM;STL;3MF;L-PBF;Isogrid;Aerospace;ComputationalGeometry</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PicoGK" Version="2.4.0" />
+  </ItemGroup>
+</Project>
