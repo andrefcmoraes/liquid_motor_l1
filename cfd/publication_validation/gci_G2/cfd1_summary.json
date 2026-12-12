@@ -1,0 +1,18 @@
+{
+  "sem_filme": {
+    "Pc_bar": 15.5658, "mdot_in_gps": 25.4815, "mdot_th_gps": 25.3619, "mdot_ex_gps": 25.3868,
+    "film_in_pct": 0.0000, "thrust_N": 41.7867, "isp_s": 167.8453,
+    "mach_exit_axis": 3.6343, "mach_throat_axis": 0.8449, "mach_throat_wall_peak": 1.4899,
+    "T_wall_gas_throat_K": 1208.8473, "Y_wall_throat_pct": 0.0000, "Y_wall_exit_pct": 0.0000,
+    "q_peak_MWm2": 6.1479, "q_chamber_avg_MWm2": 1.8003, "tau_w_max_Pa": 3285.8380, "tau_w_max_x_mm": 33.8452,
+    "final_res": 6.7497e-04
+  },
+  "com_filme": {
+    "Pc_bar": 15.4012, "mdot_in_gps": 26.1977, "mdot_th_gps": 26.3080, "mdot_ex_gps": 26.3160,
+    "film_in_pct": 13.0211, "thrust_N": 41.4370, "isp_s": 160.5641,
+    "mach_exit_axis": 3.6256, "mach_throat_axis": 0.8429, "mach_throat_wall_peak": 1.5028,
+    "T_wall_gas_throat_K": 1061.7771, "Y_wall_throat_pct": 36.7689, "Y_wall_exit_pct": 32.4579,
+    "q_peak_MWm2": 4.0139, "q_chamber_avg_MWm2": 0.5124, "tau_w_max_Pa": 2534.1297, "tau_w_max_x_mm": 33.8452,
+    "final_res": 2.7879e-04
+  }
+}

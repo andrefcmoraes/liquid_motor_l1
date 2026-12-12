@@ -654,14 +654,18 @@ RunMetrics runCase(const BrepContour& contour, const SolverConfig& cfg) {
 
 int main(int argc, char** argv) {
     std::string dir = (argc > 1) ? argv[1] : ".";
-    BrepContour contour(dir + "/brep_hot_contour.csv");
+    int nxArg = (argc > 3) ? std::atoi(argv[2]) : 120;
+    int nrArg = (argc > 3) ? std::atoi(argv[3]) : 36;
+    int itArg = (argc > 4) ? std::atoi(argv[4]) : 45000;
+    std::string contourCsv = (argc > 5) ? argv[5] : (dir + "/brep_hot_contour.csv");
+    BrepContour contour(contourCsv);
 
-    SolverConfig c0; c0.tag = "sem_filme"; c0.outDir = dir; c0.enableFilm = false; c0.targetFilmFrac = 0.0;   c0.mdotTotal = 25.5e-3;
-    SolverConfig c1; c1.tag = "com_filme"; c1.outDir = dir; c1.enableFilm = true;  c1.targetFilmFrac = 0.137; c1.mdotTotal = 26.2e-3;
+    SolverConfig c0; c0.tag = "sem_filme"; c0.outDir = dir; c0.enableFilm = false; c0.targetFilmFrac = 0.0;   c0.mdotTotal = 25.5e-3; c0.nx = nxArg; c0.nr = nrArg; c0.maxIter = itArg;
+    SolverConfig c1; c1.tag = "com_filme"; c1.outDir = dir; c1.enableFilm = true;  c1.targetFilmFrac = 0.137; c1.mdotTotal = 26.2e-3; c1.nx = nxArg; c1.nr = nrArg; c1.maxIter = itArg;
 
-    std::cout << "=== CFD 1 (Lstar_085 B-Rep): SEM FILME (0%) ===\n";
+    std::cout << "=== CFD 1 (Lstar_085 B-Rep " << nxArg << "x" << nrArg << "): SEM FILME (0%) ===\n";
     RunMetrics m0 = runCase(contour, c0);
-    std::cout << "\n=== CFD 1 (Lstar_085 B-Rep): COM FILME (13.7% EtOH 70%, 7-Bolt Injector Plate) ===\n";
+    std::cout << "\n=== CFD 1 (Lstar_085 B-Rep " << nxArg << "x" << nrArg << "): COM FILME (13.7% EtOH 70%, 7-Bolt Injector Plate) ===\n";
     RunMetrics m1 = runCase(contour, c1);
 
     std::ofstream jf(dir + "/cfd1_summary.json");
