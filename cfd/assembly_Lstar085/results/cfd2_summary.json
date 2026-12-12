@@ -1,0 +1,4 @@
+{
+  "water_100g": { "v_up_ms": 2.7533, "v_th_ms": 0.9841, "v_drop_pct": -64.2564, "dp_ch_bar": 0.1125, "dp_plate_bar": 0.0082, "dp_block_bar": 0.3765, "dp_orif_bar": 4.5586, "dp_total_bar": 5.0558 },
+  "etoh70_flight": { "v_up_ms": 0.3034, "v_th_ms": 0.1280, "v_drop_pct": -57.8161, "dp_ch_bar": 0.0057, "dp_plate_bar": 0.0005, "dp_block_bar": 0.0033, "dp_orif_bar": 0.0401, "dp_total_bar": 0.0497 }
+}

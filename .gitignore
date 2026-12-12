@@ -1,0 +1,23 @@
+# Compiled C++ CFD binaries
+cfd/assembly_Lstar085/cfd1_hotgas_Lstar085
+cfd/assembly_Lstar085/cfd2_regen_circuit
+cfd/draco_6bolt/cfd_2d_axisym
+*.exe
+*.out
+*.o
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# .NET / C#
+bin/
+obj/
+*.user
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
