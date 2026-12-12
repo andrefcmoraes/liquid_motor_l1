@@ -1,0 +1,4 @@
+{
+  "phase_0deg": { "mdot_in_gps": 8.7500, "mdot_out_gps": 8.5773, "film_share_pct": 48.7206, "fuel_max_min": 1.1601, "film_max_min": 1.1536, "fuel_std_pct": 6.3137, "film_std_pct": 4.6633, "dp_plenum_mbar": 150.7686 },
+  "phase_22d5deg": { "mdot_in_gps": 8.7500, "mdot_out_gps": 8.5685, "film_share_pct": 49.0420, "fuel_max_min": 1.0431, "film_max_min": 1.0394, "fuel_std_pct": 1.6266, "film_std_pct": 1.4687, "dp_plenum_mbar": 154.6261 }
+}

@@ -2,6 +2,8 @@
 cfd/assembly_Lstar085/cfd1_hotgas_Lstar085
 cfd/assembly_Lstar085/cfd2_regen_circuit
 cfd/draco_6bolt/cfd_2d_axisym
+cfd/cfd_3d_injector/cfd3d_plenum
+cfd/cfd_3d_injector/cfd3d_chamber_spray
 *.exe
 *.out
 *.o
