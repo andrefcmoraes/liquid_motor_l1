@@ -1,0 +1,20 @@
+{
+  "chamber_reactive": {
+    "Pc_bar": 16.6185, "thrust_N": 45.6745,
+    "mdot_in_gps": 26.1000, "mdot_ex_gps": 30.4106,
+    "T_flame_max_K": 2403.2709, "Q_comb_kW": 76.4017,
+    "burn_eff_pct": 76.2229, "q_peak_MWm2": 3.1276
+  },
+  "regen_water_100g": {
+    "Tw_hot_max_K": 641.2246, "Tc_out_K": 311.3465, "dT_cool_K": 11.3465,
+    "dP_channel_bar": 0.1223, "hc_throat_Wm2K": 11462.3127
+  },
+  "regen_etoh_flight": {
+    "Tw_hot_max_K": 1308.4352, "Tc_out_K": 379.3712, "dT_cool_K": 74.3712,
+    "dP_channel_bar": 0.0066, "hc_throat_Wm2K": 663.4099
+  },
+  "plume_supersonic": {
+    "n_diamonds": 4, "T_peak_K": 1460.6598, "M_max": 3.4651,
+    "diamonds": [[56.8003, 3.9768], [79.1030, 2.0931], [100.7564, 1.7139], [120.7105, 1.3908]]
+  }
+}
