@@ -1,0 +1,28 @@
+{
+  "Rupe_Em_pct_L1_z0_z3": [
+    18.49,
+    25.66,
+    37.74,
+    66.15
+  ],
+  "Rupe_Em_pct_L2c_z0_z3": [
+    14.32,
+    19.46,
+    31.56,
+    54.36
+  ],
+  "L2c_actual_film_total_pct": 18.21,
+  "L2c_wall_film_z28_mean_pct": 10.4,
+  "L2c_wall_film_z28_uniformity_pct": 80.96,
+  "Tw_hot_water_K": {
+    "SEM": 961.6,
+    "L1": 789.5,
+    "L2c_dropin": 723.7
+  },
+  "Tw_hot_etoh_K": {
+    "SEM": 1765.6,
+    "L1": 1454.4,
+    "L2c_dropin": 1348.6,
+    "L2c_full_L2": 1112.5
+  }
+}

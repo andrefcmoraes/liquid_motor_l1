@@ -1,0 +1,213 @@
+{
+  "design": "L2c_RupeOptimal_OFO_Triplet",
+  "plate_mass_316L_g": 25.34,
+  "plate_volume_cm3": 3.172,
+  "orifice_counts": {
+    "ox": 6,
+    "fuel": 3,
+    "film": 6,
+    "total": 15
+  },
+  "rupe_metrics": {
+    "OF_core": 3.955,
+    "film_total_pct": 16.56,
+    "v_ox_ms": 2.85,
+    "v_fuel_ms": 3.37,
+    "Psi": 0.986,
+    "Rupe_NR": 0.5035,
+    "beta_radial_deg": 0.0,
+    "beta_tangential_deg": 0.0,
+    "impingement_R_mm": 3.55,
+    "impingement_z_mm": 4.25
+  },
+  "clash_audit_mm3": {
+    "ox_vs_fuel_internal": 0.0,
+    "ox_vs_film_internal": 0.0,
+    "fuel_vs_film_internal": 0.0,
+    "chamber_vs_plate": 0.0,
+    "plate_vs_block": 0.0,
+    "chamber_vs_block": 0.0
+  },
+  "orifices": [
+    {
+      "name": "Fuel_T1",
+      "kind": "fuel",
+      "dia_mm": 0.8,
+      "r_in_mm": 7.671,
+      "th_in_deg": 60.0,
+      "r_out_mm": 5.81,
+      "th_out_deg": 60.0,
+      "tilt_r_deg": -28.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 28.0
+    },
+    {
+      "name": "Ox_T1_L",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 95.68,
+      "r_out_mm": 3.102,
+      "th_out_deg": 78.13,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": -12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Ox_T1_R",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 24.32,
+      "r_out_mm": 3.102,
+      "th_out_deg": 41.87,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": 12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Fuel_T2",
+      "kind": "fuel",
+      "dia_mm": 0.8,
+      "r_in_mm": 7.671,
+      "th_in_deg": 180.0,
+      "r_out_mm": 5.81,
+      "th_out_deg": 180.0,
+      "tilt_r_deg": -28.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 28.0
+    },
+    {
+      "name": "Ox_T2_L",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 215.68,
+      "r_out_mm": 3.102,
+      "th_out_deg": 198.13,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": -12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Ox_T2_R",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 144.32,
+      "r_out_mm": 3.102,
+      "th_out_deg": 161.87,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": 12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Fuel_T3",
+      "kind": "fuel",
+      "dia_mm": 0.8,
+      "r_in_mm": 7.671,
+      "th_in_deg": 300.0,
+      "r_out_mm": 5.81,
+      "th_out_deg": 300.0,
+      "tilt_r_deg": -28.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 28.0
+    },
+    {
+      "name": "Ox_T3_L",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 335.68,
+      "r_out_mm": 3.102,
+      "th_out_deg": 318.13,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": -12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Ox_T3_R",
+      "kind": "ox",
+      "dia_mm": 1.32,
+      "r_in_mm": 3.019,
+      "th_in_deg": 264.32,
+      "r_out_mm": 3.102,
+      "th_out_deg": 281.87,
+      "tilt_r_deg": 8.06,
+      "tilt_t_deg": 12.8,
+      "tilt_tot_deg": 14.99
+    },
+    {
+      "name": "Film_1",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 30.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 30.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    },
+    {
+      "name": "Film_2",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 90.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 90.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    },
+    {
+      "name": "Film_3",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 150.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 150.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    },
+    {
+      "name": "Film_4",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 210.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 210.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    },
+    {
+      "name": "Film_5",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 270.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 270.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    },
+    {
+      "name": "Film_6",
+      "kind": "film",
+      "dia_mm": 0.55,
+      "r_in_mm": 8.95,
+      "th_in_deg": 330.0,
+      "r_out_mm": 9.823,
+      "th_out_deg": 330.0,
+      "tilt_r_deg": 14.0,
+      "tilt_t_deg": 0.0,
+      "tilt_tot_deg": 14.0
+    }
+  ]
+}

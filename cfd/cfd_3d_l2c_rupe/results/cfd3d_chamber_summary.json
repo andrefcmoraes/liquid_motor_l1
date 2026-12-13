@@ -1,0 +1,11 @@
+{
+  "cells": 38400,
+  "final_res": 7.8273e-03,
+  "wall_film_mid_min_pct": 13.4656,
+  "wall_film_mid_mean_pct": 24.9051,
+  "wall_film_mid_max_pct": 35.1684,
+  "wall_film_exit_min_pct": 7.0503,
+  "wall_film_exit_mean_pct": 10.3547,
+  "wall_film_exit_max_pct": 12.1350,
+  "wall_uniformity_exit_pct": 58.0994
+}

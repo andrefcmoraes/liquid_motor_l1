@@ -170,6 +170,39 @@ namespace ShapeKernel
             FilmAngleDeg              = +14.0f,
             RegenPassThroughSlots     = RegenPassThroughSlotSpec.CreateLstar085FiveSlotPreset(),
         };
+
+        /// <summary>
+        /// Drop-in L2c Rupe-Optimal O-F-O Triplet Injector Plate preset (N_R = 0.5035, beta_r = 0.0 deg,
+        /// beta_theta = 0.0 deg at O/F_core = 3.95, 16.6% nominal / 18.2% actual 3D film cooling):
+        /// 6x N2O Ø1.32 mm (+8.06 deg radial / +/-12.8 deg tangential) + 3x Fuel Ø0.80 mm (-28.0 deg)
+        /// converging onto R_imp = 3.55 mm, z_imp = +4.25 mm + 6x Film Ø0.55 mm (+14.0 deg), 100% SLM printable.
+        /// </summary>
+        public static FilmCoolingInjectorSpec CreateL2cRupeTripletPreset() => new()
+        {
+            PlateFloorThickMM         = 3.50f,
+            PlenumWallHeightMM        = 2.50f,
+            AssemblyClearanceMM       = 0.0f,
+            DividingWallInnerRadiusMM = 3.85f,
+            DividingWallOuterRadiusMM = 5.10f,
+            OuterPlenumRadiusMM       = 10.15f,
+            DesignCoreOfRatio         = 3.95f,
+            PlenumFloorFilletMM       = 0.28f,
+            InletBellmouthBlendMM     = 0.12f,
+            ChannelPhaseOffsetRad     = MathF.PI / 3.0f, // +60 deg keeps 0 deg clear of physical Block 15b_v7 Ø1.0 mm fuel jet!
+            OxChannelCount            = 6,
+            FuelChannelCount          = 3,
+            FilmChannelCount          = 6,
+            OxOrificeDiaMM            = 1.32f,
+            FuelOrificeDiaMM          = 0.80f,
+            FilmOrificeDiaMM          = 0.55f,
+            OxInletRadiusMM           = 2.99f,
+            OxAngleDeg                = +8.06f,
+            FuelInletRadiusMM         = 7.674f,
+            FuelAngleDeg              = -28.0f,
+            FilmInletRadiusMM         = 8.95f,
+            FilmAngleDeg              = +14.0f,
+            RegenPassThroughSlots     = RegenPassThroughSlotSpec.CreateLstar085FiveSlotPreset(),
+        };
     }
 
     /// <summary>

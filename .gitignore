@@ -6,6 +6,9 @@ cfd/cfd_3d_injector/cfd3d_plenum
 cfd/cfd_3d_injector/cfd3d_chamber_spray
 cfd/cfd_3d_full_plume/cfd_plume_hllc
 cfd/cfd_2d_unified_all/cfd2d_unified_motor
+cfd/cfd_3d_l2c_rupe/cfd3d_plenum_l2c
+cfd/cfd_3d_l2c_rupe/cfd3d_chamber_spray_l2c
+cfd/cfd_3d_l2c_rupe/results/_raw_*.png
 cfd/cfd_3d_full_plume/results/_raw_*.png
 *.exe
 *.out
