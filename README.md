@@ -131,18 +131,47 @@ As 3 figuras são gravadas em `docs/images/` e o relatório de 2 páginas A4 em 
 
 ---
 
-## 4. Galeria de Resultados CFD 2D
+## 4. Novas Simulações Multifísicas 2D Unificada, 3D + Pluma e Validação para Publicação
+
+### 4.1. Simulação CFD 2D Multifísica Unificada (Todos os Canais + Combustão Reativa + Film Cooling + Pluma)
+- **Solver C++ unificado:** [`cfd/cfd_2d_unified_all/cfd2d_unified_motor.cpp`](cfd/cfd_2d_unified_all/cfd2d_unified_motor.cpp) · **Relatório:** [`reports/simulacao_2d_unificada_completa.md`](reports/simulacao_2d_unificada_completa.md)
+- Acopla em um único pipeline: canais regenerativos completos em 2D (`X = +44,2 → −17,0 mm`), 3 anéis do injetor (`N₂O +22°`, `Fuel −22°`, `Filme +14°`), combustão reativa 4-espécies (`Pc = 16,62 bar`, `F = 45,67 N`, `T_chama = 2403 K`, `Q_comb = 76,4 kW`), condução conjugada 2D SS 316L (`Tw_máx = 641 K` Água / `1308 K` EtOH, aquecimento `+11,3 K` / `+74,4 K`) e pluma supersônica em `1 atm` com **4 diamantes de Mach**.
+
+![Simulação 2D Multifísica Unificada — Todos os Canais, Combustão, Filme e Pluma](docs/images/cfd2d_unificado_fig1_sistema_completo.png)
+
+![Diagnóstico Quantitativo 2D — Combustão, Conjugado 2D, Pluma e Canais](docs/images/cfd2d_unificado_fig2_perfis_combustao_canais_pluma.png)
+
+### 4.2. Visualização 3D Completa (Câmara → Bocal → Pluma com 4 Diamantes de Mach) — Sem ParaView
+- **Solver pluma compressível:** [`cfd/cfd_3d_full_plume/cfd_plume_hllc.cpp`](cfd/cfd_3d_full_plume/cfd_plume_hllc.cpp) · **Renderizador OpenGL VTK:** [`cfd/cfd_3d_full_plume/render_3d_full_motor_plume.py`](cfd/cfd_3d_full_plume/render_3d_full_motor_plume.py)
+- **Abrir sem ParaView:**
+  - **Inspetor 3D interativo offline no navegador (estilo ParaView):** [`docs/visualizador_3d_sem_paraview.html`](docs/visualizador_3d_sem_paraview.html)
+  - **Modelo 3D colorido em arquivo único `.glb` (Windows 3D Viewer / PowerPoint / Blender):** [`cfd/cfd_3d_full_plume/results/cfd3d_motor_pluma_colorido.glb`](cfd/cfd_3d_full_plume/results/cfd3d_motor_pluma_colorido.glb)
+  - **Animação 360° OpenGL:** [`docs/images/cfd3d_turntable_360_motor_pluma.gif`](docs/images/cfd3d_turntable_360_motor_pluma.gif)
+  - **Volume 3D ParaView:** [`cfd/cfd_3d_full_plume/results/cfd3d_full_motor_and_plume.vtm`](cfd/cfd_3d_full_plume/results/cfd3d_full_motor_and_plume.vtm)
+
+![Render 3D Hero — Motor em Corte 270° e Pluma com 4 Diamantes de Mach](docs/images/cfd3d_hero_motor_pluma_3d.png)
+
+| Prancha 4 Vistas 3D + Meridiano | Animação 360° OpenGL VTK |
+| :---: | :---: |
+| ![Prancha 3D](docs/images/cfd3d_fig3_motor_completo_e_pluma.png) | ![Turntable 360](docs/images/cfd3d_turntable_360_motor_pluma.gif) |
+
+### 4.3. CFD 3D do Injetor (Plenum Fase `0°` vs. `+22,5°` + 16 Jatos) & Validação para Publicação Científica
+- **CFD 3D Plenum + Spray:** [`cfd/cfd_3d_injector/`](cfd/cfd_3d_injector/) — rotação de `+22,5°` reduz desbalanceamento do plenum alimentado pelo orifício real `Ø1,0 mm` do bloco `15b_v7` de `16,0%` para **`4,3%` (`std 1,5%`)**, com coalescência azimutal do filme de `95,0%`.
+- **Guia de Publicação, GCI em 3 Malhas (Celik et al., 2008) & Validação (Bartz 1957 / Arnold–Suslov / Rupe 1956):** [`reports/guia_publicacao_e_figuras_artigo.md`](reports/guia_publicacao_e_figuras_artigo.md) e [`cfd/publication_validation/`](cfd/publication_validation/).
+
+| GCI 3 Malhas + Bartz + Filme + y⁺ | Plenum 3D + Critério de Rupe (O-F-O SLM) | Mapa Térmico L1→L2 + Pareto + Transiente | Metodologia Multifísica AIAA/ASME |
+| :---: | :---: | :---: | :---: |
+| ![Pub Fig 1](docs/images/pub_fig1_gci_e_validacao_bartz.png) | ![Pub Fig 2](docs/images/pub_fig2_impingement_rupe_3d_streamlines.png) | ![Pub Fig 3](docs/images/pub_fig3_mapa_parametrico_termico_L1_L2.png) | ![Pub Fig 4](docs/images/pub_fig4_esquema_sistema_e_condicoes_contorno.png) |
+
+---
+
+## 5. Galeria CFD 2D Clássica (Fase 1) & Recomendações SLM
 
 | Campos 2D (Mach, Temp., Filme, Pressão/Malha) | Perfis & Acoplamento Conjugado SS 316L | Canal Regenerativo 2D & Auditoria ΔP |
 | :---: | :---: | :---: |
 | ![Fig 1](docs/images/cfd_Lstar085_fig1_campos_2d.png) | ![Fig 2](docs/images/cfd_Lstar085_fig2_perfis_conjugado.png) | ![Fig 3](docs/images/cfd_Lstar085_fig3_canal_regenerativo.png) |
 
----
+1. **Impressão Metálica (L-PBF / SLM SS 316L):** Todos os furos (`Ø 1,05 mm` N₂O a `+22°`, `Ø 0,95 mm` Fuel a `-22°`, `Ø 0,55 mm` Film a `+14°`, rotacionados `+22,5°`) e os 5 rasgos passantes (`0,60 mm`) têm inclinação `≤ 22°` (`0,00%` de *overhang* `> 45°`).
+2. **Bloco Real `15b_v7` sem modificação:** Os orifícios `1× Ø 1,0 mm` Ox (`~41% Pc`) e `1× Ø 1,0 mm` Fuel em `0°` (`~11% Pc`) já presentes no bloco impresso atuam como restritores naturais anti-*chugging*, dispensando placa restritora adicional.
+3. **Testes em Bancada (Água `100 g/s`) vs. Voo (EtOH 70% `8,75 g/s`):** Bancada com água é 100% segura em regime permanente (`641–854 K`); em voo com EtOH 70%, o L1 suporta queimas pulsadas curtas (`~2–5 s`), enquanto o **L2** (`17,5%` filme + eliminação do degrau `0,60 → 1,15 mm` na garganta + Triplet O-F-O SLM) opera continuamente abaixo de `1150 K`.
 
-## 5. Recomendações Práticas de Fabricação (SLM SS 316L) & Bancada
-
-1. **Impressão Metálica (L-PBF / SLM SS 316L):** Todos os furos (`Ø 1,05 mm` N₂O a `+22°`, `Ø 0,95 mm` Fuel a `-22°`, `Ø 0,55 mm` Film a `+14°`) e os 5 rasgos passantes (`0,60 mm`) têm inclinação `≤ 22°` em relação à vertical (`0,00%` de *overhang* `> 45°`), dispensando suportes internos e facilitando a despovoração com ar comprimido/ultrassom.
-2. **Testes em Bancada (Água `100 g/s` no canal regenerativo):** Totalmente seguro em regime permanente com filme (`T_w,hot = 854 K`, $\Delta P_{\text{circuito}} = 5{,}06\text{ bar}$).
-3. **Testes Quentes em Modo Voo (Etanol 70% `8,75 g/s`):**
-   - **Rigidez hidráulica anti-*chugging*:** Os furos imprimíveis geram $\Delta P \approx 40\text{ mbar}$ (`< 1% Pc`) a `8,75 g/s`. Instalar uma placa/anel restritor removível a montante das 8 janelas do Bloco `15b_v7` (ou micro-usinar os furos após SLM) para atingir $\Delta P \ge 20\%\,P_c \approx 3\text{ bar}$.
-   - **Duração de queima:** Com `13%` de filme, a parede estacionária em voo (`1.465 K`) fica abaixo da fusão (`1.640 K`), permitindo queimas curtas transientes (`~3–5 s`). Para operação contínua em voo, elevar o filme para `16–18%` ou corrigir o salto `0,60 → 1,15 mm` na garganta da câmara.
